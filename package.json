@@ -2,7 +2,7 @@
   "name": "htx-task-assignment",
   "private": true,
   "version": "1.0.0",
-  "description": "Task Assignment App \u2014 assign tasks to developers by skill, with subtasks and LLM-inferred skills",
+  "description": "Task Assignment App — assign tasks to developers by skill, with subtasks and LLM-inferred skills",
   "type": "module",
   "engines": {
     "node": ">=24.15"
@@ -32,8 +32,8 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.62.1",
     "@types/pg": "8.23.1",
-    "concurrently": "10.0.5",
-    "eslint": "10.9.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-react-hooks": "7.1.1",
     "eslint-plugin-react-refresh": "0.5.5",
@@ -41,6 +41,6 @@
     "pg": "8.23.0",
     "prettier": "3.9.6",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.68.0"
+    "typescript-eslint": "8.76.0"
   }
 }
