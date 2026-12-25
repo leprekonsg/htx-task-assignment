@@ -5,7 +5,29 @@ on:
     branches: [main]
   pull_request:
 
+# The job token can only read the repo, whatever the repository default is.
+permissions:
+  contents: read
+
+# Actions are pinned to commit SHAs, because a tag can be moved to other code. Dependencies install
+# without their install scripts, as in the Dockerfiles, and no token is left in .git/config for them.
 jobs:
+  # Its own job, so a registry problem is not mistaken for a failing test.
+  signatures:
+    name: Verify package signatures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit signatures
+
   checks:
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
@@ -24,12 +46,14 @@ jobs:
       DATABASE_URL: postgresql://taskapp:taskapp@localhost:5432/taskapp
       TEST_DATABASE_URL: postgresql://taskapp:taskapp@localhost:5432/taskapp_test
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
@@ -39,7 +63,9 @@ jobs:
     name: Docker images build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - run: cp .env.example .env
       - run: docker compose build
 
@@ -48,12 +74,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: checks
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: cp .env.example .env
       - run: docker compose up --build -d --wait
@@ -63,7 +91,7 @@ jobs:
       - if: failure()
         run: docker compose logs --no-color api migrate web | tail -200
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report
           path: e2e/playwright-report
